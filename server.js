@@ -3,6 +3,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth.js";
 import customerRoutes from "./routes/customer.js";
+import enterpriseRoutes from "./routes/enterprise.js";
+import appDataRoutes from "./routes/appData.js";
+
 import cookieParser from "cookie-parser";
 
 dotenv.config();
@@ -17,6 +20,8 @@ app.use(cors({
 
 app.use("/api/auth", authRoutes);
 app.use("/api/profil", customerRoutes);
+app.use("/api/profil-entreprise", enterpriseRoutes);
+app.use("/api/app-data", appDataRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
