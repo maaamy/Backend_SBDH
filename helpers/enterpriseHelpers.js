@@ -94,4 +94,82 @@ export const addVariantsAttributes = async (variantsId, variantsForm) => {
         .from("Variante_valeur_attribut")
         .insert(varianteAttributs);
    
+};
+
+export const fetchProductsByEnterpriseId = async (enterpriseId) => {
+    const { data, error } = await supabase
+    .from("Produit")
+    .select(`
+        id,
+        nom,
+        est_actif,
+        Categorie (
+            id,
+            nom,
+            parent_id
+        ),
+        Variante_produit (
+            id,
+            prix,
+            sku,
+            stock,
+            est_active,
+            Variante_valeur_attribut (
+                Valeur_attribut (
+                    id,
+                    nom,
+                    Attribut(
+                        id,
+                        nom
+                    )
+                ) 
+            )  
+        ),
+        Image_produit (
+            url,
+            text_alt
+        )
+    `)
+    .eq("entreprise_id", enterpriseId);
+
+    if (error) throw new Error(error.message);
+    return data;
 }
+
+export const deleteVariantProductById = async (variantId) => {
+    const { data, error } = await supabase
+    .from("Variante_produit")
+    .delete()
+    .eq("id", variantId);
+
+    if (error) throw new Error(error.message);
+    return data;
+};
+
+export const updateVariantProductById = async (variantId, prix, stock, est_active) => {
+    const { data, error } = await supabase
+        .from("Variante_produit")
+        .update({ prix, stock, est_active })
+        .eq("id", variantId)
+        .select("id, prix, stock, est_active")
+        .single();
+
+    if (error) throw new Error(error.message);
+    return data;
+};
+
+export const fetchProductsWithAvisByEnterpriseId = async (enterpriseId) => {
+    const { data, error } = await supabase
+        .from("Produit")
+        .select(`
+            id,
+            nom,
+            est_actif,
+            Image_produit (url),
+            Avis (id)
+        `)
+        .eq("entreprise_id", enterpriseId);
+
+    if (error) throw new Error(error.message);
+    return data;
+};

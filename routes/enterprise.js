@@ -1,7 +1,7 @@
 import express from "express";
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
-import { fetchEnterpriseById, updateEnterpriseProfile, addProduct, addVariants, addVariantsAttributes} from "../helpers/enterpriseHelpers.js";
+import * as helpers from "../helpers/enterpriseHelpers.js";
 import multer from "multer";
 
 dotenv.config();
@@ -18,11 +18,11 @@ router.post("/add-product",  upload.single("picture"), async(req, res) => {
         const form = JSON.parse(req.body.form);
         const variantsForm = JSON.parse(req.body.variants);
 
-        const product = await addProduct(form);
+        const product = await helpers.addProduct(form);
 
-        const variantsAdded = await addVariants(variantsForm, product.id);
+        const variantsAdded = await helpers.addVariants(variantsForm, product.id);
 
-        await addVariantsAttributes(variantsAdded, variantsForm);
+        await helpers.addVariantsAttributes(variantsAdded, variantsForm);
 
         if (req.file) {
             const filename = `${Date.now()}-${req.file.originalname}`;
@@ -48,10 +48,58 @@ router.post("/add-product",  upload.single("picture"), async(req, res) => {
     }
 });
 
+router.get("/products/:id", async(req, res) => {
+    try {
+        const enterpriseId = req.params.id;
+        const products = await helpers.fetchProductsByEnterpriseId(enterpriseId);
+        res.json({
+            enterprise : {id: enterpriseId, products: products}
+        })
+    } catch(err) {
+        res.status(500).json({ error: "Erreur lors de la récupération des produits d'une entreprise" });
+    }
+
+});
+
+router.delete("/product/:id", async(req, res) => {
+    try {
+        const variantId = req.params.id;
+        await helpers.deleteVariantProductById(variantId);
+
+        return res.status(200).json({
+            message: "Produit supprimé avec succès",
+        });
+    } catch(err) {
+        res.status(500).json({ error: "Erreur lors de la suppression du produit" });
+    }
+
+});
+
+router.put("/variant/:id", async (req, res) => {
+    try {
+        const variantId = req.params.id;
+        const { prix, stock, est_active } = req.body;
+        const variant = await helpers.updateVariantProductById(variantId, prix, stock, est_active);
+        res.json({ variant });
+    } catch (err) {
+        res.status(500).json({ error: "Erreur lors de la mise à jour de la variante" });
+    }
+});
+
+router.get("/avis/:enterpriseId", async (req, res) => {
+    try {
+        const { enterpriseId } = req.params;
+        const products = await helpers.fetchProductsWithAvisByEnterpriseId(enterpriseId);
+        res.json({ products });
+    } catch (err) {
+        res.status(500).json({ error: "Erreur lors de la récupération des avis" });
+    }
+});
+
 router.get("/:id", async(req, res) => {
     try {
         const login_id = req.params.id; 
-        const enterprise = await fetchEnterpriseById(login_id);
+        const enterprise = await helpers.fetchEnterpriseById(login_id);
         res.json({
             enterprise : enterprise
         });
@@ -63,7 +111,7 @@ router.get("/:id", async(req, res) => {
 router.post("/:id", async(req, res) => {
     try {
         const form = req.body;
-        const enterprise = await updateEnterpriseProfile(form);
+        const enterprise = await helpers.updateEnterpriseProfile(form);
 
 
         res.json({
