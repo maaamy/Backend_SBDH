@@ -1,7 +1,7 @@
 import express from "express";
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
-import { fetchCategories, fetchAttributes } from "../helpers/appDataHelpers.js";
+import { fetchCategories, fetchAttributes, fetchBrands } from "../helpers/appDataHelpers.js";
 
 dotenv.config();
 
@@ -35,4 +35,12 @@ router.get("/attributes", async(req, res) => {
     }
 });
 
+router.get("/brands", async (req, res) => {
+    try {
+        const brands = await fetchBrands();
+        res.json({ brands });
+    } catch (err) {
+        res.status(500).json({ error: "Erreur lors de la récupération des marques" });
+    }
+});
 export default router;

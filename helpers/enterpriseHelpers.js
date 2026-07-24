@@ -49,7 +49,8 @@ export const addProduct = async (form ) => {
             "nom": form.nom, 
             "description": form.description, 
             "categorie_id": form.sousCategorie.id, 
-            "entreprise_id": form.entrepriseId
+            "entreprise_id": form.entrepriseId,
+            "marque_id": form.marque?.id ?? null,
         })
         .select("id")
         .single();
@@ -107,6 +108,10 @@ export const fetchProductsByEnterpriseId = async (enterpriseId) => {
             id,
             nom,
             parent_id
+        ),
+        Marque (
+            id,
+            nom
         ),
         Variante_produit (
             id,
@@ -392,5 +397,52 @@ export const fetchReviewsByProductId = async (productId) => {
         .order("created_at", { ascending: false });
 
     if (error) throw new Error(error.message);
+    return data;
+};
+
+export const toggleProductActive = async (productId, isActive) => {
+    const { data, error } = await supabase
+        .from("Produit")
+        .update({ est_actif: isActive })
+        .eq("id", productId)
+        .select()
+        .single();
+
+    if (error) throw new Error(error.message);
+
+    await supabase
+        .from("Variante_produit")
+        .update({ est_active: isActive })
+        .eq("produit_id", productId);
+
+    return data;
+};
+
+export const addVariantToProduct = async (productId, variant) => {
+    const { data, error } = await supabase
+        .from("Variante_produit")
+        .insert({
+            produit_id: productId,
+            prix: variant.prix,
+            stock: variant.stock,
+            sku: variant.sku,
+            est_active: true,
+        })
+        .select("id")
+        .single();
+
+    if (error) throw new Error(error.message);
+
+    if (variant.attributs?.length) {
+        const attributs = variant.attributs.map((att) => ({
+            variante_id: data.id,
+            valeur_attribut_id: att.id,
+        }));
+
+        await supabase
+            .from("Variante_valeur_attribut")
+            .insert(attributs);
+    }
+
     return data;
 };
