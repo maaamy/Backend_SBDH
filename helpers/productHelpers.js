@@ -13,6 +13,7 @@ const PRODUCT_SELECT = `
     description,
     est_actif,
     Categorie (id, nom, parent_id),
+    Marque (id, nom),
     Variante_produit (
         id,
         prix,

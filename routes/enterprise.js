@@ -167,6 +167,28 @@ router.get("/reviews/:productId", async (req, res) => {
     }
 });
 
+router.put("/product/:productId/toggle", async (req, res) => {
+    try {
+        const { productId } = req.params;
+        const { isActive } = req.body;
+        const product = await helpers.toggleProductActive(productId, isActive);
+        res.json({ product });
+    } catch (err) {
+        res.status(500).json({ error: "Error toggling product" });
+    }
+});
+
+router.post("/product/:productId/variant", async (req, res) => {
+    try {
+        const { productId } = req.params;
+        const variant = req.body;
+        const data = await helpers.addVariantToProduct(productId, variant);
+        res.json({ variant: data });
+    } catch (err) {
+        res.status(500).json({ error: "Error adding variant" });
+    }
+});
+
 router.get("/:id", async(req, res) => {
     try {
         const login_id = req.params.id; 

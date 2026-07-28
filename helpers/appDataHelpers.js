@@ -37,3 +37,13 @@ export const fetchAttributes = async () => {
   if (error) throw new Error(error.message);
   return data;
 };
+
+export const fetchBrands = async () => {
+  const { data, error } = await supabase
+    .from("Marque")
+    .select("id, nom")
+    .order("nom", { ascending: true });
+
+  if (error) throw new Error(error.message);
+  return data;
+};
