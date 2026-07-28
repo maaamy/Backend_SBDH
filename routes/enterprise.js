@@ -53,8 +53,8 @@ router.get("/products/:id", async(req, res) => {
         const enterpriseId = req.params.id;
         const products = await helpers.fetchProductsByEnterpriseId(enterpriseId);
         res.json({
-            enterprise : {id: enterpriseId, products: products}
-        })
+            enterprise : {id: enterpriseId, products } 
+        });
     } catch(err) {
         res.status(500).json({ error: "Erreur lors de la récupération des produits d'une entreprise" });
     }
@@ -66,8 +66,8 @@ router.delete("/product/:id", async(req, res) => {
         const variantId = req.params.id;
         await helpers.deleteVariantProductById(variantId);
 
-        return res.status(200).json({
-            message: "Produit supprimé avec succès",
+        res.status(200).json({
+            message: "Produit supprimé avec succès" 
         });
     } catch(err) {
         res.status(500).json({ error: "Erreur lors de la suppression du produit" });
@@ -96,12 +96,83 @@ router.get("/avis/:enterpriseId", async (req, res) => {
     }
 });
 
+router.get("/orders/:enterpriseId", async(req, res) => {
+    try {
+        const { enterpriseId } = req.params;
+        const orders = await helpers.fetchOrdersByEnterpriseId(enterpriseId);
+        res.json({ orders });
+    } catch (err) {
+        res.status(500).json({ error: "Error fetching orders" });
+    }
+});
+
+router.put("/orders/:orderId/confirm", async (req, res) => {
+    try {
+        const { orderId } = req.params;
+        const order = await helpers.confirmOrderAndDecrementStock(orderId);
+        res.json({ order });
+    } catch (err) {
+        res.status(500).json({ error: "Error confirming order" });
+    }
+});
+
+router.put("/orders/:orderId/status", async (req, res) => {
+    try {
+        const { orderId } = req.params;
+        const { statut } = req.body;
+        const order = await helpers.updateOrderStatus(orderId, statut);
+        res.json({ order });
+    } catch (err) {
+        res.status(500).json({ error: "Error updating order status" });
+    }
+});
+
+router.put("/orders/:orderId/cancel", async (req, res) => {
+    try {
+        const { orderId } = req.params;
+        const order = await helpers.cancelOrderAndIncrementStock(orderId);
+        res.json({ order });
+    } catch (err) {
+        res.status(500).json({ error: "Error cancelling order" });
+    }
+});
+
+router.get("/:id/notifications", async (req, res) => {
+    try {
+        const userId = req.params.id;
+        const notifications = await helpers.fetchNotifications(userId);
+        res.json({ notifications });
+    } catch (err) {
+        res.status(500).json({ error: "Error fetching notifications" });
+    }
+});
+
+router.put("/notifications/:notificationId/read", async (req, res) => {
+    try {
+        const { notificationId } = req.params;
+        await helpers.markNotificationAsRead(notificationId);
+        res.status(200).json({ message: "Notification marked as read" });
+    } catch (err) {
+        res.status(500).json({ error: "Error marking notification as read" });
+    }
+});
+
+router.get("/reviews/:productId", async (req, res) => {
+    try {
+        const { productId } = req.params;
+        const reviews = await helpers.fetchReviewsByProductId(productId);
+        res.json({ reviews });
+    } catch (err) {
+        res.status(500).json({ error: "Error fetching reviews" });
+    }
+});
+
 router.get("/:id", async(req, res) => {
     try {
         const login_id = req.params.id; 
         const enterprise = await helpers.fetchEnterpriseById(login_id);
         res.json({
-            enterprise : enterprise
+            enterprise 
         });
     } catch(err) {
         res.status(500).json({ error: "Erreur lors de la récupération de l'entreprise" });
@@ -115,7 +186,7 @@ router.post("/:id", async(req, res) => {
 
 
         res.json({
-            enterprise : enterprise
+            enterprise
         });
     } catch(err) {
         res.status(500).json({ error: "Erreur lors de la mise à jour de l'entreprise" });
